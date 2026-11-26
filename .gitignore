@@ -1,0 +1,8 @@
+.DS_Store
+ios/build/
+ios/vendor/
+ios/Payload/
+ios/*.ipa
+ios/*.xcodeproj/
+ios/App/Info.plist
+xcuserdata/

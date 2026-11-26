@@ -1,0 +1,38 @@
+# Xcode-Projekt wird daraus mit XcodeGen erzeugt (auch in der Cloud).
+name: iPhoneWebcam
+options:
+  bundleIdPrefix: de.sve1922
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  iPhoneWebcam:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    scheme: {}
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: iPhone Webcam
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        NSCameraUsageDescription: Das Kamerabild wird als Webcam an OBS auf deinem PC gesendet.
+        NSLocalNetworkUsageDescription: Damit OBS auf deinem PC das Kamerabild im lokalen Netzwerk empfangen kann.
+        UIRequiresFullScreen: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.sve1922.iphonewebcam
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: App/Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/vendor/srt/include
+        LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/vendor/srt/lib
+        OTHER_LDFLAGS: -lsrt -lc++
+        ARCHS: arm64
+        CODE_SIGNING_ALLOWED: "NO"

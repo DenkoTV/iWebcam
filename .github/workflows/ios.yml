@@ -1,0 +1,61 @@
+name: iOS-App bauen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      SRT_VERSION: v1.5.4
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: libsrt aus dem Cache holen
+        id: srt-cache
+        uses: actions/cache@v4
+        with:
+          path: ios/vendor/srt
+          key: srt-ios-${{ env.SRT_VERSION }}-${{ hashFiles('scripts/build-srt-ios.sh') }}
+
+      - name: libsrt für iOS bauen
+        if: steps.srt-cache.outputs.cache-hit != 'true'
+        run: ./scripts/build-srt-ios.sh
+
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+
+      - name: Xcode-Projekt erzeugen
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: App bauen (unsigniert)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project iPhoneWebcam.xcodeproj \
+            -scheme iPhoneWebcam \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: IPA packen
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/iPhoneWebcam.app Payload/
+          zip -qry iPhoneWebcam.ipa Payload
+
+      - name: IPA hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: iPhoneWebcam-ipa
+          path: ios/iPhoneWebcam.ipa
+          retention-days: 30
